@@ -2,6 +2,7 @@
 #include <QPixmap>
 #include <QSizePolicy>
 #include <Qpainter>
+#include <QFileDialog>
 
 GTransform::GTransform(QWidget *parent)
     : QWidget(parent)
@@ -22,9 +23,12 @@ GTransform::GTransform(QWidget *parent)
     groupLayout->addWidget(mirrorButton);
     leftLayout->addWidget(mirrorGroup);
     rotateDial = new QDial(this);
+    saveButton = new QPushButton(tr("存檔"),this); //Excercise!
+
     vSpacer = new QSpacerItem(20, 58, QSizePolicy::Minimum,
                                       QSizePolicy::Expanding);
     leftLayout->addWidget(rotateDial);
+    leftLayout->addWidget(saveButton);
     leftLayout->addItem(vSpacer);
     mainLayout->addLayout(leftLayout);
     inWin  = new QLabel(this);
@@ -48,6 +52,7 @@ GTransform::GTransform(QWidget *parent)
     mainLayout->addWidget(inWin);
     connect(mirrorButton,SIGNAL(clicked()),this, SLOT(mirroredImage()));
     connect(rotateDial,SIGNAL(valueChanged(int)),this, SLOT(rotatedImage()));
+    connect(saveButton, SIGNAL(clicked()),this, SLOT(saveDstImage()));
 
 }
 
@@ -78,4 +83,11 @@ void GTransform::rotatedImage()
     dstImg=srcImg.transformed(tran);
     inWin->setPixmap(QPixmap::fromImage(dstImg));
 
+}
+void GTransform::saveDstImage()
+{
+    QString filename;
+    filename = QFileDialog::getSaveFileName(this,"儲存影像",".");
+    if (!filename.isNull())
+        dstImg.save(filename,"PNG");
 }
